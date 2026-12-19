@@ -1,0 +1,31 @@
+/data/
+/keys/
+/PROJECT-NOTES.md
+
+# Everything build.bat generates
+/build/
+
+# Strays from running cl, link or rc by hand outside build/.
+# .lib, .dll and .asm are left out on purpose: they can be vendored binaries or real sources.
+*.obj
+*.exe
+*.pdb
+*.idb
+*.ilk
+*.exp
+*.map
+*.pch
+*.res
+*.iobj
+*.ipdb
+
+# raddbg: converted debug info, then user/project files with their .temp and .old autosave copies
+*.rdi
+*.raddbg_user*
+*.raddbg_project*
+
+# Crash dumps
+*.dmp
+
+# clangd index
+/.cache/
