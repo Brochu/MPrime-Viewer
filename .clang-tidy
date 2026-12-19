@@ -1,0 +1,33 @@
+# Personal C++ static analysis, shared across projects.
+# Companion to .clang-format in this folder; runs the bugprone and performance checks.
+# Targets clang-tidy 19+ (the version shipped with Visual Studio 2022). clangd reads it too.
+#
+# Linked or copied to ~/.clang-tidy or a project root. clang-tidy uses the
+# nearest .clang-tidy above each file, so a project can override this one with
+# its own, and start that file with `InheritParentConfig: true` to only tweak it.
+#
+# Turned off:
+#   bugprone-easily-swappable-parameters: flags every `(u8 *ptr, u64 size, u64 align)`
+#     style C API, which is how this code is written.
+#   bugprone-suspicious-include: flags `#include "system.cpp"`, which is how the
+#     unity .cpp of every build works.
+#   performance-enum-size: wants an explicit small underlying type on every enum,
+#     error enums included; pick sizes by hand where struct layout matters.
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-suspicious-include,
+  -performance-enum-size
+
+WarningsAsErrors: ''
+
+# Unity builds pull every system .cpp into one translation unit, so anything but
+# the unity .cpp counts as a "header": check all of them, minus vendored code.
+# System headers (Windows SDK, MSVC STL) are skipped by default.
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: '(^|[/\\])(vendor|third_party|thirdparty|external|extern|deps)[/\\]'
+
+# Fixes applied with --fix are formatted with the nearest .clang-format.
+FormatStyle: file

@@ -1,0 +1,78 @@
+# Personal C++ formatting, shared across projects.
+# Matches "Naming and formatting" in instructions/agents_cpp.md.
+# Targets clang-format 19+ (the version shipped with Visual Studio 2022).
+#
+# Linked to ~/.clang-format, so every project under the home folder picks it up.
+# A project overrides it with its own .clang-format, and skips vendored code
+# with a .clang-format-ignore at its root.
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+# --- Indentation -------------------------
+IndentWidth: 4
+ContinuationIndentWidth: 4
+UseTab: Never
+IndentCaseLabels: false          # `case` sits at the same level as `switch`
+IndentPPDirectives: None
+NamespaceIndentation: None
+
+# --- Line length -------------------------
+# Lines run up to ~120 chars and are wrapped by hand; wrap anything past 120.
+ColumnLimit: 120
+AlignAfterOpenBracket: Align     # wrapped arguments line up under the first one
+AlignEscapedNewlines: DontAlign  # macro `\` continuations stay one space after the code
+AlignTrailingComments:
+  Kind: Leave                    # keep hand-aligned trailing comments where they are
+AlignConsecutiveMacros: None
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+
+# --- Braces -------------------------
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: false
+  AfterStruct: false
+  AfterClass: false
+  AfterEnum: false
+  AfterUnion: false
+  AfterControlStatement: Never
+  AfterExternBlock: false
+  BeforeElse: true               # `}` then `else {` on its own line
+  BeforeCatch: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+InsertBraces: false
+
+# --- Short forms -------------------------
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: WithoutElse   # `if (x) return 0;`
+AllowShortBlocksOnASingleLine: Never               # always expand `{ ... }` blocks
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Empty
+
+# --- Pointers, casts, spaces -------------------------
+PointerAlignment: Right          # `u8 *ptr`, `char *name`
+ReferenceAlignment: Right
+DerivePointerAlignment: false
+SpaceAfterCStyleCast: false      # `(char *)base`
+SpaceBeforeParens: ControlStatements   # `if (`, `for (`, `foo(`
+SpaceBeforeCpp11BracedList: true # `Vec2 { 0, 0 }`
+Cpp11BracedListStyle: false      # `{ 0 }` with inner spaces
+SpacesInContainerLiterals: true
+
+# --- Includes -------------------------
+# Include order often matters on Windows (WIN32_LEAN_AND_MEAN / NOGDI before
+# windows.h, windows.h before raylib.h), so never reorder includes.
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+# --- Misc -------------------------
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+InsertNewlineAtEOF: true
+LineEnding: DeriveLF             # keep whatever line endings the file already uses
+ReflowComments: false            # leave hand-written comment blocks alone
+FixNamespaceComments: false
