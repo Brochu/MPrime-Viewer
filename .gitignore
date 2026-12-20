@@ -2,9 +2,9 @@
 /keys/
 
 # Everything build.bat generates
-/build/
+/out/
 
-# Strays from running cl, link or rc by hand outside build/.
+# Strays from running cl, link or rc by hand outside out/.
 # .lib, .dll and .asm are left out on purpose: they can be vendored binaries or real sources.
 *.obj
 *.exe
