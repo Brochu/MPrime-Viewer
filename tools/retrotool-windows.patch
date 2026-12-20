@@ -1,0 +1,42 @@
+diff --git a/retrotool/src/cmd/pak.rs b/retrotool/src/cmd/pak.rs
+index 6bdc38c..aefb983 100644
+--- a/retrotool/src/cmd/pak.rs
++++ b/retrotool/src/cmd/pak.rs
+@@ -1,5 +1,6 @@
+ use std::{
+     borrow::Cow,
++    collections::HashSet,
+     fmt::Debug,
+     fs,
+     fs::{DirBuilder, File},
+@@ -70,6 +71,7 @@ pub fn run(args: Args) -> Result<()> {
+ fn extract(args: ExtractArgs) -> Result<()> {
+     let data = map_file(args.input)?;
+     let package = Package::<LittleEndian>::read_full(&data, Endian::Little)?;
++    let mut used = HashSet::new();
+     for asset in &package.assets {
+         let asset_names = asset.names.join(", ");
+         let name = if asset_names.is_empty() {
+@@ -85,11 +87,17 @@ fn extract(args: ExtractArgs) -> Result<()> {
+             asset.info.compression_mode != 0,
+             asset.meta.as_ref().map(|m| m.len()).unwrap_or_default()
+         );
+-        let file_name = asset
+-            .names
+-            .first()
+-            .map(|name| format!("{}.{}", name, asset.kind))
+-            .unwrap_or_else(|| format!("{}.{}", asset.id, asset.kind));
++        // Windows forbids '?' in filenames and ignores case, so some names need the id to be valid and unique
++        let file_name = match asset.names.first() {
++            Some(name)
++                if !name.contains('?')
++                    && used.insert(format!("{}.{}", name.to_lowercase(), asset.kind)) =>
++            {
++                format!("{}.{}", name, asset.kind)
++            }
++            Some(name) => format!("{}.{}.{}", name.replace('?', "_"), asset.id, asset.kind),
++            None => format!("{}.{}", asset.id, asset.kind),
++        };
+         let path = args.output.join(&file_name);
+         if let Some(parent) = path.parent() {
+             DirBuilder::new().recursive(true).create(parent)?;
