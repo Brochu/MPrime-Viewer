@@ -28,3 +28,7 @@
 
 # clangd index
 /.cache/
+
+# VS Code: personal settings stay local, the C++ config is shared
+/.vscode/*
+!/.vscode/c_cpp_properties.json
